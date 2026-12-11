@@ -4,62 +4,61 @@
 
 using namespace std;
 
-typedef struct OutfitNode *addressOutfit;
-typedef struct CharacterNode *addressChar;
-typedef struct PowerUpNode *addressPowerUp;
+typedef struct elmOutfit *adrOutfit;
+typedef struct elmKarakter *adrKarakter;
+typedef struct elmPowerUp *adrPowerUp;
 
-struct OutfitNode {
-    string idOutfit;
-    string namaOutfit;
+struct elmOutfit {
+    string id;
+    string nama;
     string kategori;
-    int bonusMultiplier;
-    bool isEquipped;
-    addressOutfit next;
+    int bonus;
+    bool dipakai;
+    adrOutfit next;
 };
 
-struct CharacterNode {
-    string idChar;
-    string namaChar;
-    bool isActive;
-    addressOutfit firstOutfit;
-    addressChar next;
+struct elmKarakter {
+    string id;
+    string nama;
+    bool aktif;
+    adrOutfit firstOutfit;
+    adrKarakter next;
 };
 
 struct RosterList {
-    addressChar first;
+    adrKarakter first;
 };
 
-struct PowerUpNode {
-    string namaPowerUp;
-    int sisaDurasi;
-    int bonusMultiplier;
-    addressPowerUp next;
+struct elmPowerUp {
+    string nama;
+    int durasi;
+    int bonus;
+    adrPowerUp next;
 };
 
 struct PowerUpStack {
-    addressPowerUp top;
+    adrPowerUp top;
 };
 
-void createRoster(RosterList &L);
-addressChar allocateCharacter(string id, string nama);
-addressOutfit allocateOutfit(string id, string nama, string kategori, int bonus);
-addressChar findCharacter(RosterList L, string idChar);
-void insertCharacter(RosterList &L, string id, string nama);
-void insertOutfit(RosterList &L, string idChar, string idOut, string namaOut, string kategori, int bonus);
-void deleteOutfit(RosterList &L, string idChar, string idOut);
-void showAllRoster(RosterList L);
 
+void createRoster(RosterList &L);
+adrKarakter allocateCharacter(string id, string nama);
+adrOutfit allocateOutfit(string id, string nama, string kategori, int bonus);
+adrKarakter findCharacter(RosterList L, string idKarakter);
+void insertCharacter(RosterList &L, string id, string nama);
+void insertOutfit(RosterList &L, string idKarakter, string idOutfit, string nama, string kategori, int bonus);
+void deleteOutfit(RosterList &L, string idKarakter, string idOutfit);
+void showAllRoster(RosterList L);
 void createStack(PowerUpStack &S);
 bool isStackEmpty(PowerUpStack S);
-addressPowerUp allocatePowerUp(string nama, int durasi, int bonus);
+adrPowerUp allocatePowerUp(string nama, int durasi, int bonus);
 void pushPowerUp(PowerUpStack &S, string nama, int durasi, int bonus);
 void popPowerUp(PowerUpStack &S);
 void showActivePowerUps(PowerUpStack S);
-
-void equipCharacterAndOutfit(RosterList &L, string idChar, string idOut);
-int countCharacterItems(RosterList L, string idChar);
+void equipCharacterAndOutfit(RosterList &L, string idKarakter, string idOutfit);
+int countCharacterItems(RosterList L, string idKarakter);
 int calculateTotalMultiplier(RosterList L, PowerUpStack S);
-void simulateRun(RosterList L, PowerUpStack &S, int detikLari, int &totalSkor);
+void simulateRun(RosterList L, PowerUpStack &S, int detik, int &skor);
 void seedInitialData(RosterList &L, PowerUpStack &S);
 
 #endif // SUBWAY_H_INCLUDED

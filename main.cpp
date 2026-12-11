@@ -4,88 +4,102 @@
 using namespace std;
 
 int main() {
-    RosterList roster;
-    PowerUpStack activePowerUps;
-    int totalSkor = 0;
+    RosterList L;
+    PowerUpStack S;
+    int skor = 0;
 
-    createRoster(roster);
-    createStack(activePowerUps);
+    createRoster(L);
+    createStack(S);
+    seedInitialData(L, S);
 
-    seedInitialData(roster, activePowerUps);
-
-    int pilihan = -1;
-    while (pilihan != 0) {
-        cout << "\n============================================\n";
-        cout << "   SUBWAY SURFERS - MECHANIC SIMULATION\n";
-        cout << "============================================\n";
-        cout << "Total Skor : " << totalSkor << " | Multiplier Saat Ini: "
-             << calculateTotalMultiplier(roster, activePowerUps) << "x\n";
-        cout << "--------------------------------------------\n";
-        cout << "[MLL - Roster Karakter & Outfit]\n";
-        cout << "1. Lihat Semua Karakter & Outfit\n";
-        cout << "2. Tambah Karakter Baru\n";
-        cout << "3. Tambah Outfit / Hoverboard ke Karakter\n";
-        cout << "4. Equip Karakter & Outfit/Hoverboard\n";
-        cout << "5. Hapus Outfit / Hoverboard\n";
-        cout << "6. Cek Jumlah Koleksi Item Karakter\n";
-        cout << "--------------------------------------------\n";
-        cout << "[Stack - Active Power-Up saat Lari]\n";
-        cout << "7. Ambil Power-Up Baru (Push)\n";
-        cout << "8. Lihat Tumpukan Power-Up Aktif\n";
-        cout << "9. Simulasi Berlari (Hitung Skor & Kurangi Durasi)\n";
-        cout << "10. Akhiri Power-Up Teratas Manual (Pop)\n";
+    int pilih = -1;
+    while (pilih != 0) {
+        cout << "\n===== SUBWAY SURFERS =====\n";
+        cout << "Skor: " << skor << " | Multiplier: "
+             << calculateTotalMultiplier(L, S) << "x\n";
+        cout << "\n-- Karakter & Outfit --\n";
+        cout << "1. Lihat karakter\n";
+        cout << "2. Tambah karakter\n";
+        cout << "3. Tambah outfit/hoverboard\n";
+        cout << "4. Pilih karakter & outfit\n";
+        cout << "5. Hapus outfit/hoverboard\n";
+        cout << "6. Jumlah item karakter\n";
+        cout << "\n-- Power Up --\n";
+        cout << "7. Ambil power up\n";
+        cout << "8. Lihat power up aktif\n";
+        cout << "9. Lari\n";
+        cout << "10. Hapus power up teratas\n";
         cout << "0. Keluar\n";
-        cout << "Pilihan: ";
-        cin >> pilihan;
+        cout << "Pilih: ";
+        cin >> pilih;
 
-        if (pilihan == 1) {
-            showAllRoster(roster);
-        } else if (pilihan == 2) {
+        if (pilih == 1) {
+            showAllRoster(L);
+        } else if (pilih == 2) {
             string id, nama;
-            cout << "ID Karakter (misal C03): "; getline(cin >> ws, id);
-            cout << "Nama Karakter: "; getline(cin >> ws, nama);
-            insertCharacter(roster, id, nama);
-        } else if (pilihan == 3) {
-            string idChar, idOut, namaOut, kat;
+            cout << "ID karakter: ";
+            cin >> id;
+            cout << "Nama: ";
+            cin >> nama;
+            insertCharacter(L, id, nama);
+        } else if (pilih == 3) {
+            string idKarakter, idOutfit, nama, kategori;
             int bonus;
-            cout << "ID Karakter Pemilik: "; getline(cin >> ws, idChar);
-            cout << "ID Item (misal O03/H02): "; getline(cin >> ws, idOut);
-            cout << "Nama Item: "; getline(cin >> ws, namaOut);
-            cout << "Kategori (Outfit/Hoverboard): "; getline(cin >> ws, kat);
-            cout << "Bonus Multiplier (angka): "; cin >> bonus;
-            insertOutfit(roster, idChar, idOut, namaOut, kat, bonus);
-        } else if (pilihan == 4) {
-            string idChar, idOut;
-            cout << "ID Karakter yang dipilih: "; getline(cin >> ws, idChar);
-            cout << "ID Outfit/Hoverboard yang dipakai: "; getline(cin >> ws, idOut);
-            equipCharacterAndOutfit(roster, idChar, idOut);
-        } else if (pilihan == 5) {
-            string idChar, idOut;
-            cout << "ID Karakter Pemilik: "; getline(cin >> ws, idChar);
-            cout << "ID Item yang dihapus: "; getline(cin >> ws, idOut);
-            deleteOutfit(roster, idChar, idOut);
-        } else if (pilihan == 6) {
-            string idChar;
-            cout << "ID Karakter yang dicek: "; getline(cin >> ws, idChar);
-            int jumlah = countCharacterItems(roster, idChar);
-            if (jumlah == -1) cout << "[!] Karakter tidak ditemukan.\n";
-            else cout << "[i] Total koleksi item milik " << idChar << ": " << jumlah << " item.\n";
-        } else if (pilihan == 7) {
+            cout << "ID karakter: ";
+            cin >> idKarakter;
+            cout << "ID item: ";
+            cin >> idOutfit;
+            cout << "Nama item: ";
+            cin >> nama;
+            cout << "Kategori (Outfit/Hoverboard): ";
+            cin >> kategori;
+            cout << "Bonus: ";
+            cin >> bonus;
+            insertOutfit(L, idKarakter, idOutfit, nama, kategori, bonus);
+        } else if (pilih == 4) {
+            string idKarakter, idOutfit;
+            cout << "ID karakter: ";
+            cin >> idKarakter;
+            cout << "ID item: ";
+            cin >> idOutfit;
+            equipCharacterAndOutfit(L, idKarakter, idOutfit);
+        } else if (pilih == 5) {
+            string idKarakter, idOutfit;
+            cout << "ID karakter: ";
+            cin >> idKarakter;
+            cout << "ID item: ";
+            cin >> idOutfit;
+            deleteOutfit(L, idKarakter, idOutfit);
+        } else if (pilih == 6) {
+            string idKarakter;
+            cout << "ID karakter: ";
+            cin >> idKarakter;
+            int jumlah = countCharacterItems(L, idKarakter);
+            if (jumlah == -1) {
+                cout << "Karakter tidak ada\n";
+            } else {
+                cout << idKarakter << " punya " << jumlah << " item\n";
+            }
+        } else if (pilih == 7) {
             int jenis;
-            cout << "Pilih Power-Up: 1. Jetpack (10s, +5x) | 2. Super Sneakers (15s, +3x) | 3. 2x Multiplier (20s, +4x): ";
+            cout << "1. Jetpack (10 detik, +5x)\n";
+            cout << "2. Super Sneakers (15 detik, +3x)\n";
+            cout << "3. 2x Multiplier (20 detik, +4x)\n";
+            cout << "Pilih: ";
             cin >> jenis;
-            if (jenis == 1) pushPowerUp(activePowerUps, "Jetpack", 10, 5);
-            else if (jenis == 2) pushPowerUp(activePowerUps, "Super Sneakers", 15, 3);
-            else if (jenis == 3) pushPowerUp(activePowerUps, "2x Multiplier", 20, 4);
-            else cout << "[!] Pilihan tidak valid.\n";
-        } else if (pilihan == 8) {
-            showActivePowerUps(activePowerUps);
-        } else if (pilihan == 9) {
+            if (jenis == 1) pushPowerUp(S, "Jetpack", 10, 5);
+            else if (jenis == 2) pushPowerUp(S, "Super Sneakers", 15, 3);
+            else if (jenis == 3) pushPowerUp(S, "2x Multiplier", 20, 4);
+            else cout << "Pilihan salah\n";
+        } else if (pilih == 8) {
+            showActivePowerUps(S);
+        } else if (pilih == 9) {
             int detik;
-            cout << "Masukkan durasi lari (detik): "; cin >> detik;
-            simulateRun(roster, activePowerUps, detik, totalSkor);
-        } else if (pilihan == 10) {
-            popPowerUp(activePowerUps);
+            cout << "Lama lari (detik): ";
+            cin >> detik;
+            simulateRun(L, S, detik, skor);
+        } else if (pilih == 10) {
+            popPowerUp(S);
         }
     }
 

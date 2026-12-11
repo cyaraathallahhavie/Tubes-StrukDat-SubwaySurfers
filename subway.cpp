@@ -1,132 +1,148 @@
 #include "subway.h"
 
+
 void createRoster(RosterList &L) {
     L.first = nullptr;
 }
 
-addressChar allocateCharacter(string id, string nama) {
-    addressChar newNode = new CharacterNode;
-    newNode->idChar = id;
-    newNode->namaChar = nama;
-    newNode->isActive = false;
-    newNode->firstOutfit = nullptr;
-    newNode->next = nullptr;
-    return newNode;
+adrKarakter allocateCharacter(string id, string nama) {
+    adrKarakter P = new elmKarakter;
+    P->id = id;
+    P->nama = nama;
+    P->aktif = false;
+    P->firstOutfit = nullptr;
+    P->next = nullptr;
+    return P;
 }
 
-addressOutfit allocateOutfit(string id, string nama, string kategori, int bonus) {
-    addressOutfit newNode = new OutfitNode;
-    newNode->idOutfit = id;
-    newNode->namaOutfit = nama;
-    newNode->kategori = kategori;
-    newNode->bonusMultiplier = bonus;
-    newNode->isEquipped = false;
-    newNode->next = nullptr;
-    return newNode;
+adrOutfit allocateOutfit(string id, string nama, string kategori, int bonus) {
+    adrOutfit P = new elmOutfit;
+    P->id = id;
+    P->nama = nama;
+    P->kategori = kategori;
+    P->bonus = bonus;
+    P->dipakai = false;
+    P->next = nullptr;
+    return P;
 }
 
-addressChar findCharacter(RosterList L, string idChar) {
-    addressChar curr = L.first;
-    while (curr != nullptr) {
-        if (curr->idChar == idChar) {
-            return curr;
+adrKarakter findCharacter(RosterList L, string idKarakter) {
+    adrKarakter P = L.first;
+    while (P != nullptr) {
+        if (P->id == idKarakter) {
+            return P;
         }
-        curr = curr->next;
+        P = P->next;
     }
     return nullptr;
 }
-
 void insertCharacter(RosterList &L, string id, string nama) {
     if (findCharacter(L, id) != nullptr) {
-        cout << "[!] ID Karakter sudah terdaftar.\n";
+        cout << "ID karakter sudah ada\n";
         return;
     }
-    addressChar newNode = allocateCharacter(id, nama);
+    adrKarakter P = allocateCharacter(id, nama);
     if (L.first == nullptr) {
-        L.first = newNode;
+        L.first = P;
     } else {
-        addressChar curr = L.first;
-        while (curr->next != nullptr) {
-            curr = curr->next;
+        adrKarakter Q = L.first;
+        while (Q->next != nullptr) {
+            Q = Q->next;
         }
-        curr->next = newNode;
+        Q->next = P;
     }
-    cout << "[+] Karakter '" << nama << "' berhasil ditambahkan.\n";
+    cout << "Karakter " << nama << " ditambahkan\n";
 }
 
-void insertOutfit(RosterList &L, string idChar, string idOut, string namaOut, string kategori, int bonus) {
-    addressChar parent = findCharacter(L, idChar);
-    if (parent == nullptr) {
-        cout << "[!] Karakter dengan ID " << idChar << " tidak ditemukan.\n";
+void insertOutfit(RosterList &L, string idKarakter, string idOutfit, string nama, string kategori, int bonus) {
+    adrKarakter K = findCharacter(L, idKarakter);
+    if (K == nullptr) {
+        cout << "Karakter " << idKarakter << " tidak ada\n";
         return;
     }
 
-    addressOutfit newOutfit = allocateOutfit(idOut, namaOut, kategori, bonus);
-    if (parent->firstOutfit == nullptr) {
-        parent->firstOutfit = newOutfit;
-    } else {
-        addressOutfit curr = parent->firstOutfit;
-        while (curr->next != nullptr) {
-            curr = curr->next;
+    adrKarakter tempK = L.first;
+    while (tempK != nullptr) {
+        adrOutfit tempO = tempK->firstOutfit;
+        while (tempO != nullptr) {
+            if (tempO->id == idOutfit) {
+                cout << "ID outfit/hoverboard sudah ada\n";
+                return;
+            }
+            tempO = tempO->next;
         }
-        curr->next = newOutfit;
+        tempK = tempK->next;
     }
-    cout << "[+] " << kategori << " '" << namaOut << "' ditambahkan ke " << parent->namaChar << ".\n";
+
+    adrOutfit P = allocateOutfit(idOutfit, nama, kategori, bonus);
+    if (K->firstOutfit == nullptr) {
+        K->firstOutfit = P;
+    } else {
+        adrOutfit Q = K->firstOutfit;
+        while (Q->next != nullptr) {
+            Q = Q->next;
+        }
+        Q->next = P;
+    }
+    cout << kategori << " " << nama << " ditambahkan ke " << K->nama << "\n";
 }
 
-void deleteOutfit(RosterList &L, string idChar, string idOut) {
-    addressChar parent = findCharacter(L, idChar);
-    if (parent == nullptr || parent->firstOutfit == nullptr) {
-        cout << "[!] Data tidak ditemukan.\n";
+void deleteOutfit(RosterList &L, string idKarakter, string idOutfit) {
+    adrKarakter K = findCharacter(L, idKarakter);
+    if (K == nullptr || K->firstOutfit == nullptr) {
+        cout << "Data tidak ada\n";
         return;
     }
 
-    addressOutfit curr = parent->firstOutfit;
-    addressOutfit prev = nullptr;
-
-    while (curr != nullptr && curr->idOutfit != idOut) {
-        prev = curr;
-        curr = curr->next;
+    adrOutfit P = K->firstOutfit;
+    adrOutfit prec = nullptr;
+    while (P != nullptr && P->id != idOutfit) {
+        prec = P;
+        P = P->next;
     }
 
-    if (curr == nullptr) {
-        cout << "[!] ID Outfit/Hoverboard tidak ditemukan pada karakter ini.\n";
+    if (P == nullptr) {
+        cout << "Outfit/hoverboard tidak ada di karakter ini\n";
         return;
     }
 
-    if (prev == nullptr) {
-        parent->firstOutfit = curr->next;
+    if (prec == nullptr) {
+        K->firstOutfit = P->next;
     } else {
-        prev->next = curr->next;
+        prec->next = P->next;
     }
-    cout << "[-] Item '" << curr->namaOutfit << "' berhasil dihapus.\n";
-    delete curr;
+    cout << P->nama << " dihapus\n";
+    delete P;
 }
 
 void showAllRoster(RosterList L) {
     if (L.first == nullptr) {
-        cout << "Belum ada karakter yang dimiliki.\n";
+        cout << "Belum ada karakter\n";
         return;
     }
-    cout << "\n=== KOLEKSI KARAKTER & OUTFIT (MULTI LINKED LIST) ===\n";
-    addressChar currChar = L.first;
-    while (currChar != nullptr) {
-        cout << "[" << currChar->idChar << "] " << currChar->namaChar
-             << (currChar->isActive ? " (ACTIVE)" : "") << "\n";
+    cout << "\n=== DAFTAR KARAKTER ===\n";
+    adrKarakter K = L.first;
+    while (K != nullptr) {
+        cout << K->id << " - " << K->nama;
+        if (K->aktif) cout << " (aktif)";
+        cout << "\n";
 
-        addressOutfit currOut = currChar->firstOutfit;
-        if (currOut == nullptr) {
-            cout << "    -> Belum memiliki Outfit/Hoverboard\n";
+        adrOutfit O = K->firstOutfit;
+        if (O == nullptr) {
+            cout << "   belum punya outfit/hoverboard\n";
         }
-        while (currOut != nullptr) {
-            cout << "    -> [" << currOut->idOutfit << "] " << currOut->namaOutfit
-                 << " (" << currOut->kategori << " | +" << currOut->bonusMultiplier << "x)"
-                 << (currOut->isEquipped ? " [EQUIPPED]" : "") << "\n";
-            currOut = currOut->next;
+        while (O != nullptr) {
+            cout << "   " << O->id << " - " << O->nama
+                 << " (" << O->kategori << ", +" << O->bonus << "x)";
+            if (O->dipakai) cout << " dipakai";
+            cout << "\n";
+            O = O->next;
         }
-        currChar = currChar->next;
+        K = K->next;
     }
 }
+
+
 
 void createStack(PowerUpStack &S) {
     S.top = nullptr;
@@ -136,143 +152,147 @@ bool isStackEmpty(PowerUpStack S) {
     return S.top == nullptr;
 }
 
-addressPowerUp allocatePowerUp(string nama, int durasi, int bonus) {
-    addressPowerUp newNode = new PowerUpNode;
-    newNode->namaPowerUp = nama;
-    newNode->sisaDurasi = durasi;
-    newNode->bonusMultiplier = bonus;
-    newNode->next = nullptr;
-    return newNode;
+adrPowerUp allocatePowerUp(string nama, int durasi, int bonus) {
+    adrPowerUp P = new elmPowerUp;
+    P->nama = nama;
+    P->durasi = durasi;
+    P->bonus = bonus;
+    P->next = nullptr;
+    return P;
 }
 
 void pushPowerUp(PowerUpStack &S, string nama, int durasi, int bonus) {
-    addressPowerUp newNode = allocatePowerUp(nama, durasi, bonus);
-    newNode->next = S.top;
-    S.top = newNode;
-    cout << "[PUSH] Power-Up '" << nama << "' aktif di tumpukan teratas (Durasi: " << durasi << "s).\n";
+    adrPowerUp P = allocatePowerUp(nama, durasi, bonus);
+    P->next = S.top;
+    S.top = P;
+    cout << "Power up " << nama << " aktif (" << durasi << " detik)\n";
 }
 
 void popPowerUp(PowerUpStack &S) {
     if (isStackEmpty(S)) {
-        cout << "[!] Tidak ada Power-Up yang sedang aktif.\n";
+        cout << "Tidak ada power up aktif\n";
         return;
     }
-    addressPowerUp temp = S.top;
-    S.top = S.top->next;
-    cout << "[POP] Efek Power-Up '" << temp->namaPowerUp << "' telah berakhir/dilepas.\n";
-    delete temp;
+    adrPowerUp P = S.top;
+    S.top = P->next;
+    cout << "Power up " << P->nama << " selesai\n";
+    delete P;
 }
 
 void showActivePowerUps(PowerUpStack S) {
-    cout << "\n=== TUMPUKAN POWER-UP AKTIF (STACK: TOP -> BOTTOM) ===\n";
+    cout << "\n=== POWER UP AKTIF ===\n";
     if (isStackEmpty(S)) {
-        cout << "(Kosong - Tidak ada efek Power-Up aktif)\n";
+        cout << "Kosong\n";
         return;
     }
-    addressPowerUp curr = S.top;
-    int pos = 1;
-    while (curr != nullptr) {
-        cout << pos << ". " << curr->namaPowerUp
-             << " | Sisa Durasi: " << curr->sisaDurasi << "s"
-             << " | Bonus: +" << curr->bonusMultiplier << "x"
-             << (pos == 1 ? " <-- [TOP / HABIS DULUAN]" : "") << "\n";
-        curr = curr->next;
-        pos++;
+    adrPowerUp P = S.top;
+    int i = 1;
+    while (P != nullptr) {
+        cout << i << ". " << P->nama
+             << " | sisa " << P->durasi << " detik"
+             << " | +" << P->bonus << "x";
+        if (i == 1) cout << " (top)";
+        cout << "\n";
+        P = P->next;
+        i++;
     }
 }
 
-void equipCharacterAndOutfit(RosterList &L, string idChar, string idOut) {
-    addressChar targetChar = findCharacter(L, idChar);
-    if (targetChar == nullptr) {
-        cout << "[!] Karakter tidak ditemukan.\n";
+
+void equipCharacterAndOutfit(RosterList &L, string idKarakter, string idOutfit) {
+    adrKarakter target = findCharacter(L, idKarakter);
+    if (target == nullptr) {
+        cout << "Karakter tidak ada\n";
         return;
     }
 
-    addressChar c = L.first;
-    while (c != nullptr) {
-        c->isActive = false;
-        addressOutfit o = c->firstOutfit;
-        while (o != nullptr) {
-            o->isEquipped = false;
-            o = o->next;
+    // reset semua karakter dan outfit dulu
+    adrKarakter K = L.first;
+    while (K != nullptr) {
+        K->aktif = false;
+        adrOutfit O = K->firstOutfit;
+        while (O != nullptr) {
+            O->dipakai = false;
+            O = O->next;
         }
-        c = c->next;
+        K = K->next;
     }
 
-    targetChar->isActive = true;
-    addressOutfit currOut = targetChar->firstOutfit;
-    bool foundOut = false;
-    while (currOut != nullptr) {
-        if (currOut->idOutfit == idOut) {
-            currOut->isEquipped = true;
-            foundOut = true;
+    target->aktif = true;
+    adrOutfit O = target->firstOutfit;
+    bool ketemu = false;
+    while (O != nullptr) {
+        if (O->id == idOutfit) {
+            O->dipakai = true;
+            ketemu = true;
             break;
         }
-        currOut = currOut->next;
+        O = O->next;
     }
 
-    cout << "Karakter aktif diubah ke: " << targetChar->namaChar << "\n";
-    if (foundOut) {
-        cout << "Item terpasang: " << currOut->namaOutfit << " (+" << currOut->bonusMultiplier << "x Multiplier)\n";
+    cout << "Karakter aktif: " << target->nama << "\n";
+    if (ketemu) {
+        cout << "Pakai " << O->nama << " (+" << O->bonus << "x)\n";
     } else {
-        cout << "ID Item tidak ditemukan, karakter berjalan tanpa item tambahan.\n";
+        cout << "Item tidak ada, main tanpa item\n";
     }
 }
 
-int countCharacterItems(RosterList L, string idChar) {
-    addressChar target = findCharacter(L, idChar);
-    if (target == nullptr) return -1;
+int countCharacterItems(RosterList L, string idKarakter) {
+    adrKarakter K = findCharacter(L, idKarakter);
+    if (K == nullptr) return -1;
 
-    int count = 0;
-    addressOutfit curr = target->firstOutfit;
-    while (curr != nullptr) {
-        count++;
-        curr = curr->next;
+    int jumlah = 0;
+    adrOutfit O = K->firstOutfit;
+    while (O != nullptr) {
+        jumlah++;
+        O = O->next;
     }
-    return count;
+    return jumlah;
 }
 
 int calculateTotalMultiplier(RosterList L, PowerUpStack S) {
-    int totalMult = 1;
+    int total = 1;
 
-    addressChar c = L.first;
-    while (c != nullptr) {
-        if (c->isActive) {
-            addressOutfit o = c->firstOutfit;
-            while (o != nullptr) {
-                if (o->isEquipped) {
-                    totalMult += o->bonusMultiplier;
+    adrKarakter K = L.first;
+    while (K != nullptr) {
+        if (K->aktif) {
+            adrOutfit O = K->firstOutfit;
+            while (O != nullptr) {
+                if (O->dipakai) {
+                    total += O->bonus;
                 }
-                o = o->next;
+                O = O->next;
             }
         }
-        c = c->next;
+        K = K->next;
     }
 
-    addressPowerUp p = S.top;
-    while (p != nullptr) {
-        totalMult += p->bonusMultiplier;
-        p = p->next;
+    adrPowerUp P = S.top;
+    while (P != nullptr) {
+        total += P->bonus;
+        P = P->next;
     }
-    return totalMult;
+    return total;
 }
 
-void simulateRun(RosterList L, PowerUpStack &S, int detikLari, int &totalSkor) {
+void simulateRun(RosterList L, PowerUpStack &S, int detik, int &skor) {
     int mult = calculateTotalMultiplier(L, S);
-    int skorDidapat = detikLari * 100 * mult;
-    totalSkor += skorDidapat;
+    int tambahan = detik * 100 * mult;
+    skor += tambahan;
 
-    cout << "\n--- SIMULASI LARI (" << detikLari << " DETIK) ---\n";
-    cout << "Multiplier Aktif : " << mult << "x\n";
-    cout << "Skor Didapat     : +" << skorDidapat << " (Total Skor: " << totalSkor << ")\n";
+    cout << "\n--- LARI " << detik << " DETIK ---\n";
+    cout << "Multiplier : " << mult << "x\n";
+    cout << "Skor       : +" << tambahan << " (total " << skor << ")\n";
+
 
     if (!isStackEmpty(S)) {
-        S.top->sisaDurasi -= detikLari;
-        if (S.top->sisaDurasi <= 0) {
-            cout << "Waktu habis untuk Power-Up teratas!\n";
+        S.top->durasi -= detik;
+        if (S.top->durasi <= 0) {
+            cout << "Durasi power up habis\n";
             popPowerUp(S);
         } else {
-            cout << "Sisa durasi '" << S.top->namaPowerUp << "': " << S.top->sisaDurasi << "s\n";
+            cout << "Sisa durasi " << S.top->nama << ": " << S.top->durasi << " detik\n";
         }
     }
 }
@@ -280,9 +300,29 @@ void simulateRun(RosterList L, PowerUpStack &S, int detikLari, int &totalSkor) {
 void seedInitialData(RosterList &L, PowerUpStack &S) {
     insertCharacter(L, "C01", "Jake");
     insertCharacter(L, "C02", "Tricky");
+    insertCharacter(L, "C03", "Fresh");
+    insertCharacter(L, "C04", "Spike");
+    insertCharacter(L, "C05", "Yutani");
+    insertCharacter(L, "C06", "Lucy");
+    insertCharacter(L, "C07", "Ninja");
+    insertCharacter(L, "C08", "Tagbot");
+    insertCharacter(L, "C09", "Tasha");
+    insertCharacter(L, "C10", "Frank");
+
     insertOutfit(L, "C01", "O01", "Dark Outfit", "Outfit", 2);
     insertOutfit(L, "C01", "H01", "Starboard", "Hoverboard", 3);
     insertOutfit(L, "C02", "O02", "Heart Outfit", "Outfit", 3);
+    insertOutfit(L, "C03", "O03", "Funk Outfit", "Outfit", 2);
+    insertOutfit(L, "C04", "H02", "Bouncer", "Hoverboard", 4);
+    insertOutfit(L, "C05", "O04", "Gadget Outfit", "Outfit", 5);
+    insertOutfit(L, "C06", "O05", "Goth Outfit", "Outfit", 3);
+    insertOutfit(L, "C07", "O06", "Flame Outfit", "Outfit", 4);
+    insertOutfit(L, "C08", "H03", "Daredevil", "Hoverboard", 5);
+    insertOutfit(L, "C10", "O07", "Clown Outfit", "Outfit", 4);
+
     equipCharacterAndOutfit(L, "C01", "H01");
+
     pushPowerUp(S, "Coin Magnet", 15, 2);
+    pushPowerUp(S, "Jetpack", 12, 3);
+    pushPowerUp(S, "Super Sneakers", 20, 2);
 }
